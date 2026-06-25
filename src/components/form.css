@@ -1,0 +1,46 @@
+*{
+    box-sizing: border-box;
+}
+form{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width:200px;
+}
+label{
+    font-size: 25px;
+    margin-bottom: 20px;
+    margin-top:20px;
+    color: #64388c;
+}
+input{
+    border: none;
+    background-color: #7b45ac;
+    height: 25px;
+    border-radius: 5px;
+}
+input:focus{
+    height: 27px;
+    box-shadow: #5b3480 10px 10px 10px;
+    outline: rebeccapurple dashed 3px;
+}
+input::placeholder{
+    color: #42245c;
+}
+#isOrder{
+    margin-top: 20px;
+    margin-bottom: 5px;
+}
+@keyframes appear  {
+    from{
+        transform: scale(1);
+    }
+    to{
+        transform: scale(1.1);
+    }
+
+}
+#isOrder:hover{
+   animation: appear 0.2s ease-in-out forwards;
+    box-shadow: #5b3480 10px 10px 10px;
+}
