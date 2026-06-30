@@ -1,70 +1,108 @@
-import {useActionState, useEffect} from "react";
+import {useForm} from 'react-hook-form';
 import './form.css'
 
-function Form() {
-    const [state, formAction, isPending] = useActionState(
-        async (_prevState, formData) => {
-            try {
-                const password = formData.get('password');
-                const email = formData.get('email');
-                const address = formData.get('address');
-                const city = formData.get('city');
-                const state = formData.get('state');
-                const quantity = formData.get('quantity').value;
+const f = {
+    password: '',
+    email: '',
+    address: '',
+    city: '',
+    state: '',
+    quantity: [],
+    dob:''
+}
 
-                const response = await fetch('https://jsonplaceholder.typicode.com/users', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({email, password, address, city, state, quantity}), // перетворення даних форми в JSON-рядок
-                });
-                const data = await response.json(); // очікування та парсинг відповіді від сервера у форматі JSON
-                console.log('Відповідь від API:', data);
-                return {success: true, data}; // повернення успішного результату з даними
-            } catch (error) {
-                console.error('Помилка API:', error);
-                return {success: false, error: error.message};
+function Form() {
+    const {register, handleSubmit,  formState: {errors, isSubmitting}, reset} = useForm({
+        defaultValues: f,
+        mode: 'onChange'
+    });
+    const onSubmit = async (data) => {
+
+        try {
+            const formData = new FormData();
+            Object.entries(data).forEach(([key, value]) => {
+                if (key === 'quantity') {
+                    value.forEach(lang => formData.append('quantity', lang));
+                } else {
+                    formData.append(key, value);
+                }
+            });
+
+            const response = await fetch('https://jsonplaceholder.typicode.com/users', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({e:data.email,p:data.password}), // перетворення даних форми в JSON-рядок
+            });
+            if (response.ok) {
+                console.log('статус відповіді:', response.status);
+                console.log('надійслані дані:', data);
+                alert('Дані успішно надіслано!');
+                reset(f);
+            } else {
+                throw new Error('Помилка сервера: ' + response.status);
             }
-        },
-        null // початковий стан, що передається в useActionState
-    );
-    useEffect(() => {
-        if (state) {
-            console.log('Стан форми:', state);
+     // повернення успішного результату з даними
+        } catch (error) {
+            console.error('Помилка API:', error);
+            return {success: false, error: error.message};
         }
-    }, [state]);
+    }
+    const handleReset = () => {
+        reset(f);
+    };
+
+
     return (
         <>
-            <form action={formAction} id="makeOrder">
+            <form onSubmit={handleSubmit(onSubmit)} id="makeOrder">
                 <label htmlFor="email">Email:</label>
                 <input
+
                     type="email"
                     id="email"
                     name="email"
                     placeholder="Print your email address..."
-                    required
-                    disabled={isPending}
+                    {...register('email',{
+                        pattern: {
+                            value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+                            message: 'Некоректний формат електронної пошти'
+                        }
+                    })}
+
                 />
+                {errors.email && <p className="incorrect">{errors.email.message}</p>}
                 <label htmlFor="password">Password:</label>
                 <input
                     type="password"
                     id="password"
                     name="password"
                     placeholder="Enter your password..."
-                    required
-                    disabled={isPending}
+                    {...register('password', {
+                        required: 'Пароль обов’язковий',
+                        minLength: {value: 6, message: 'Пароль має містити мінімум 6 символів'},
+                        pattern: {
+                            value: /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]{6,}$/,
+                            message: 'Пароль має містити літери та цифри'
+                        }
+                    })}
+
                 />
+                {errors.password && <p className="incorrect">{errors.password.message}</p>}
                 <label htmlFor="address">Address:</label>
                 <input
                     type="text"
                     id="address"
                     name="address"
                     placeholder="Enter your address..."
-                    required
+                    {...register('address', {
+                        maxLength: {value: 50, message: 'Назва не повинно перевищувати 50 символів'}
+                    })}
 
-                    disabled={isPending}
+
                 />
+                {errors.address && <p className="incorrect">{errors.address.message}</p>}
                 <label htmlFor="city">City:</label>
                 <input
                     type="text"
@@ -73,7 +111,7 @@ function Form() {
                     placeholder="Enter your city..."
                     required
 
-                    disabled={isPending}
+
                 />
                 <label htmlFor="male">Male:</label>
                 <input
@@ -81,26 +119,38 @@ function Form() {
                     id="male"
                     name="state"
                     value="Male"
+                    {...register('state', {required: 'Виберіть стать'})}
 
-                    disabled={isPending}
                 />
+
+
                 <label htmlFor="female">Women</label>
                 <input
                     type="radio"
                     id="female"
                     name="state"
                     value="Female"
-                    disabled={isPending}
+                    {...register('state')}
+
                 />
+                {errors.state && <p className="incorrect">{errors.state.message}</p>}
                 <label htmlFor="dob">Birthday:</label>
                 <input
                     type="date"
                     id="dob"
                     name="dob"
-                    required
+                    {...register('dob', {
+                        validate: value => {
+                            if (!value) return true;
+                            const date = new Date(value);
+                            const now = new Date();
+                            return date < now || 'Дата народження не може бути в майбутньому';
+                        }
+                    })}
 
-                    disabled={isPending}
+
                 />
+                {errors.dob && <p className="incorrect">{errors.dob.message}</p>}
                 <label htmlFor="quantity">Quantity:</label>
 
                 <select id="quantity" name="quantity" size="1">
@@ -116,13 +166,17 @@ function Form() {
                     <option>10</option>
                     <option value=">10">10</option>
                 </select>
-                <input type="submit" value="Submit" id="isOrder"/>
-                <input type="reset" value="Reset" id="isOrder"/>
+                <input type="submit" value="Submit" id="isOrder"  disabled={isSubmitting}/>
+                <input type="reset" value="Reset" id="isOrder" onClick={handleReset}/>
 
             </form>
 
         </>
-    )
+    );
 }
+
+
+
+
 
 export default Form

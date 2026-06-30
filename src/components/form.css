@@ -44,3 +44,7 @@ input::placeholder{
    animation: appear 0.2s ease-in-out forwards;
     box-shadow: #5b3480 10px 10px 10px;
 }
+.incorrect{
+    color: #913798;
+    border-bottom: 2px solid #5b3480;
+}
